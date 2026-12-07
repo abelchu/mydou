@@ -33,3 +33,26 @@ s = s.replace(old2, new2, 1)
 
 open(path, "w").write(s)
 print("patched ok")
+
+# --- patch MyDouyin app source (cwd is the app clone) for iOS/LiveContainer ---
+import os
+app_go = os.path.join("internal", "app", "app.go")
+s = open(app_go).read()
+old = "\tif !mygo.App.RequestSingleInstanceLock() {"
+new = "\tif runtime.GOOS != \"ios\" && !mygo.App.RequestSingleInstanceLock() {"
+assert old in s, "app lock anchor not found"
+s = s.replace(old, new, 1)
+open(app_go, "w").write(s)
+
+ui_go = os.path.join("internal", "app", "ui.go")
+s = open(ui_go).read()
+old = "var uiScales = []float32{0.9, 1, 1.1, 1.25, 1.5}"
+new = "var uiScales = []float32{0.5, 0.65, 0.8, 0.9, 1, 1.1, 1.25, 1.5}"
+assert old in s, "uiScales anchor not found"
+s = s.replace(old, new, 1)
+old = "func (a *app) zoomScale() float32 { return onOff(a.uiScale > 0, a.uiScale, 1) }"
+new = "func (a *app) zoomScale() float32 { return onOff(a.uiScale > 0, a.uiScale, onOff(runtime.GOOS == \"ios\", float32(0.8), 1)) }"
+assert old in s, "zoomScale anchor not found"
+s = s.replace(old, new, 1)
+open(ui_go, "w").write(s)
+print("app patched ok")
