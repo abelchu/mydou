@@ -71,3 +71,12 @@ assert old in s, "main body anchor not found"
 s = s.replace(old, new, 1)
 open(main_go, "w").write(s)
 print("main patched ok")
+
+# iOS: start in theater mode so the video fills the phone screen.
+s = open(app_go).read()
+old = "\t\tfeed: &page{title: \"推荐\", next: c.Feed}, tabPages: map[int]*page{}}"
+new = "\t\tfeed: &page{title: \"推荐\", next: c.Feed}, tabPages: map[int]*page{}, theater: runtime.GOOS == \"ios\"}"
+assert old in s, "theater anchor not found"
+s = s.replace(old, new, 1)
+open(app_go, "w").write(s)
+print("theater patched ok")
