@@ -56,3 +56,18 @@ assert old in s, "zoomScale anchor not found"
 s = s.replace(old, new, 1)
 open(ui_go, "w").write(s)
 print("app patched ok")
+
+# HOME fallback: in LiveContainer the guest may have no HOME, which makes
+# os.UserConfigDir fail and the app exit at startup.
+main_go = "main.go"
+s = open(main_go).read()
+old = 'import (\n\t"log"'
+new = 'import (\n\t"log"\n\t"os"'
+assert old in s, "main import anchor not found"
+s = s.replace(old, new, 1)
+old = "\tdebug.SetGCPercent(25)"
+new = "\tdebug.SetGCPercent(25)\n\tif _, err := os.UserConfigDir(); err != nil {\n\t\tos.Setenv(\"HOME\", os.TempDir())\n\t}"
+assert old in s, "main body anchor not found"
+s = s.replace(old, new, 1)
+open(main_go, "w").write(s)
+print("main patched ok")
