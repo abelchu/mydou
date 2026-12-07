@@ -1,0 +1,35 @@
+name: Build MyDouyin IPA
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+      - name: Clone MyDouyin v0.2.93
+        run: git clone --depth 1 --branch v0.2.93 https://github.com/margbug01/MyDouyin.git app
+      - name: Patch MyGo for unsigned build
+        run: |
+          cd app
+          go mod download github.com/egoist/mygo
+          SRC=$(go list -m -f '{{.Dir}}' github.com/egoist/mygo)
+          echo "mygo src: $SRC"
+          cp -R "$SRC" ../mygo-patched
+          chmod -R u+w ../mygo-patched
+          python3 ../patch_mygo.py ../mygo-patched/cmd/mygo/ios.go
+          go mod edit -replace github.com/egoist/mygo=../mygo-patched
+          go mod tidy || true
+      - name: Build IPA
+        run: |
+          cd app
+          go tool mygo build -platform ios
+          find . -name '*.ipa' -print
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyDouyin-unsigned-ipa
+          path: app/**/*.ipa
+          if-no-files-found: error
