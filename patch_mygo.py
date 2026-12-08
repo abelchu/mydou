@@ -133,3 +133,18 @@ assert old in s, "topInset anchor not found"
 s = s.replace(old, "", 1)
 open(swift, "w").write(s)
 print("immersive patched ok")
+
+# iOS: top bars below Dynamic Island while content stays immersive.
+s = open(ui_go).read()
+old = "func stageTopPad() float32"
+assert old in s, "stageTopPad anchor not found"
+s = s.replace(old, "func topPad() float32 { return onOff(runtime.GOOS == \"ios\", float32(74), 0) }\n\nfunc stageTopPad() float32", 1)
+open(ui_go, "w").write(s)
+for fname in ["ui.go", "hg_ui.go", "bili_ui.go", "fq_ui.go", "rr_ui.go", "tv_ui.go", "yt_ui.go", "fq_reader.go"]:
+    p = os.path.join("internal", "app", fname)
+    s = open(p).read()
+    old = "Height(topBarHeight).Padding(0,"
+    assert old in s, fname + " topbar anchor not found"
+    s = s.replace(old, "Height(topBarHeight+topPad()).Padding(topPad(),", 1)
+    open(p, "w").write(s)
+print("island patched ok")
