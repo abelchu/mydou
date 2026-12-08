@@ -114,3 +114,11 @@ assert old in s, "barsHidden anchor not found"
 s = s.replace(old, "var barsHidden = true", 1)
 open(swift, "w").write(s)
 print("white bands patched ok")
+
+# iOS: force dark palette so safe-area bands are black, not light.
+s = open(ui_go).read()
+old = "pal = paletteFor(a.orbitIsDark(), a.mode)"
+assert old in s, "palette anchor not found"
+s = s.replace(old, "pal = paletteFor(runtime.GOOS == \"ios\" || a.orbitIsDark(), a.mode)", 1)
+open(ui_go, "w").write(s)
+print("dark palette patched ok")
