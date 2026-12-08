@@ -122,3 +122,14 @@ assert old in s, "palette anchor not found"
 s = s.replace(old, "pal = paletteFor(runtime.GOOS == \"ios\" || a.orbitIsDark(), a.mode)", 1)
 open(ui_go, "w").write(s)
 print("dark palette patched ok")
+
+# iOS immersive: report zero safe-area insets so content fills the screen.
+s = open(swift).read()
+old = "var s = holder == nil ? safeAreaInsets : .zero"
+assert old in s, "safeArea report anchor not found"
+s = s.replace(old, "var s = UIEdgeInsets.zero", 1)
+old = "if holder == nil, let top = (superview?.next as? ScreenController)?.topInset { s.top = max(s.top, top) }"
+assert old in s, "topInset anchor not found"
+s = s.replace(old, "", 1)
+open(swift, "w").write(s)
+print("immersive patched ok")
