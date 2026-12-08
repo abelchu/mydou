@@ -102,3 +102,15 @@ assert old in s, "tv top overlay anchor not found"
 s = s.replace(old, "Padding(stageTopPad(), padR, 12, padL)", 1)
 open(p, "w").write(s)
 print("status bar patched ok")
+
+# iOS white bands: black root background, bars hidden by default.
+swift = os.path.join("..", "mygo-patched", "internal", "mobile", "ios", "Sources", "MyGoHost", "App.swift")
+s = open(swift).read()
+old = "view.backgroundColor = .systemBackground"
+assert old in s, "swift bg anchor not found"
+s = s.replace(old, "view.backgroundColor = .black", 1)
+old = "var barsHidden = false"
+assert old in s, "barsHidden anchor not found"
+s = s.replace(old, "var barsHidden = true", 1)
+open(swift, "w").write(s)
+print("white bands patched ok")
