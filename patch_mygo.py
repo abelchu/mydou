@@ -80,3 +80,25 @@ assert old in s, "theater anchor not found"
 s = s.replace(old, new, 1)
 open(app_go, "w").write(s)
 print("theater patched ok")
+
+# iOS status bar: push stage top overlays below it.
+s = open(ui_go).read()
+old = "func (a *app) zoomScale() float32 {"
+new = "func stageTopPad() float32 { return onOff(runtime.GOOS == \"ios\", float32(74), 14) }\n\nfunc (a *app) zoomScale() float32 {"
+assert old in s, "stageTopPad anchor not found"
+s = s.replace(old, new, 1)
+open(ui_go, "w").write(s)
+for fname in ["hg_player.go", "bili_player.go", "rr_player.go", "bili_live.go"]:
+    p = os.path.join("internal", "app", fname)
+    s = open(p).read()
+    old = "Padding(14, padR, 28, padL)"
+    assert old in s, fname + " top overlay anchor not found"
+    s = s.replace(old, "Padding(stageTopPad(), padR, 28, padL)", 1)
+    open(p, "w").write(s)
+p = os.path.join("internal", "app", "tv_player.go")
+s = open(p).read()
+old = "Padding(12, padR, 12, padL)"
+assert old in s, "tv top overlay anchor not found"
+s = s.replace(old, "Padding(stageTopPad(), padR, 12, padL)", 1)
+open(p, "w").write(s)
+print("status bar patched ok")
